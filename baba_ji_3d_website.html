@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baba Ji Properties – Shree Ji Township</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --gold:#C9A84C;--gold2:#E8C878;--gold3:#F5E0A0;
+  --black:#07070A;--dark1:#0D0D12;--dark2:#131318;--dark3:#1A1A22;
+  --white:#F0ECE3;--muted:#8A8070;--dim:#3A3830;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{background:var(--black);color:var(--white);font-family:'Outfit',sans-serif;overflow-x:hidden;cursor:none;}
+
+/* CURSOR */
+#cur{position:fixed;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;}
+#cur2{position:fixed;width:32px;height:32px;border:1px solid rgba(201,168,76,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .12s ease;}
+body:hover #cur{opacity:1;}
+a:hover~#cur,button:hover~#cur{width:20px;height:20px;}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:#111;}
+::-webkit-scrollbar-thumb{background:var(--gold);}
+
+/* NAV */
+#nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:1.4rem 4rem;display:flex;align-items:center;justify-content:space-between;transition:all .5s;}
+#nav.s{background:rgba(7,7,10,.94);backdrop-filter:blur(24px);border-bottom:1px solid rgba(201,168,76,.12);padding:1rem 4rem;}
+.logo-wrap{display:flex;align-items:center;gap:.9rem;}
+.logo-badge{width:44px;height:44px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:19px;color:var(--black);transform:skewX(-6deg);letter-spacing:-1px;}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;letter-spacing:3px;line-height:1.2;}
+.logo-name em{color:var(--gold);font-style:normal;}
+.nav-ul{display:flex;gap:2.8rem;list-style:none;}
+.nav-ul a{color:var(--muted);font-size:.75rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:color .3s;font-weight:500;}
+.nav-ul a:hover{color:var(--gold);}
+.nav-btn{border:1px solid var(--gold);color:var(--gold);background:transparent;padding:.55rem 1.6rem;font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;transition:all .3s;}
+.nav-btn:hover{background:var(--gold);color:var(--black);}
+
+/* HERO */
+#hero{height:100vh;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+#hero-canvas{position:absolute;inset:0;z-index:0;}
+.hero-grain{position:absolute;inset:0;z-index:1;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px;}
+.hero-vignette{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at center,transparent 40%,rgba(7,7,10,.8) 100%);}
+.hero-body{position:relative;z-index:3;text-align:center;padding:0 1.5rem;}
+.hero-chip{display:inline-flex;align-items:center;gap:.6rem;border:1px solid rgba(201,168,76,.3);padding:.35rem 1rem;font-size:.68rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:2rem;opacity:0;animation:slideUp .8s .2s forwards;}
+.hero-chip span{width:5px;height:5px;background:var(--gold);border-radius:50%;display:inline-block;}
+.hero-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(3.5rem,9vw,8.5rem);font-weight:300;line-height:.88;letter-spacing:-3px;opacity:0;animation:slideUp .9s .4s forwards;}
+.hero-h1 b{font-weight:600;color:var(--gold);display:block;font-style:italic;}
+.hero-sub{font-size:.88rem;color:var(--muted);letter-spacing:.5px;line-height:1.9;margin:2rem 0 2.8rem;max-width:520px;margin-left:auto;margin-right:auto;opacity:0;animation:slideUp .8s .6s forwards;}
+.hero-ctas{display:flex;gap:1rem;justify-content:center;opacity:0;animation:slideUp .8s .8s forwards;}
+.cta-main{background:var(--gold);color:var(--black);padding:.85rem 2.4rem;font-size:.78rem;letter-spacing:2.5px;text-transform:uppercase;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:700;transition:all .3s;text-decoration:none;display:inline-block;}
+.cta-main:hover{background:var(--gold2);transform:translateY(-2px);}
+.cta-ghost{background:transparent;color:var(--white);padding:.85rem 2.4rem;font-size:.78rem;letter-spacing:2.5px;text-transform:uppercase;border:1px solid rgba(255,255,255,.18);cursor:pointer;font-family:'Outfit',sans-serif;transition:all .3s;text-decoration:none;display:inline-block;}
+.cta-ghost:hover{border-color:var(--gold);color:var(--gold);}
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:3;text-align:center;opacity:0;animation:slideUp .8s 1.2s forwards;}
+.hero-scroll p{font-size:.62rem;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;}
+.scroll-bar{width:1px;height:48px;background:linear-gradient(var(--gold),transparent);margin:0 auto;transform-origin:top;animation:barPulse 2s ease-in-out infinite;}
+@keyframes barPulse{0%{transform:scaleY(0);}50%{transform:scaleY(1);}100%{transform:scaleY(0);transform-origin:bottom;}}
+@keyframes slideUp{from{opacity:0;transform:translateY(32px);}to{opacity:1;transform:translateY(0);}}
+
+/* SECTIONS */
+.sec{padding:9rem 4rem;}
+.inner{max-width:1200px;margin:0 auto;}
+.sec-eyebrow{font-size:.66rem;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:.9rem;}
+.sec-h2{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,5vw,5.5rem);font-weight:300;line-height:.95;letter-spacing:-2px;}
+.sec-h2 strong{font-weight:600;color:var(--gold);}
+.rule{width:50px;height:1px;background:var(--gold);margin:2rem 0;}
+
+/* REVEAL */
+.r{opacity:0;transform:translateY(36px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1);}
+.r.on{opacity:1;transform:none;}
+.r.d1{transition-delay:.1s;} .r.d2{transition-delay:.2s;} .r.d3{transition-delay:.3s;} .r.d4{transition-delay:.4s;}
+
+/* ABOUT */
+#about{background:var(--dark1);}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:7rem;align-items:center;margin-top:4rem;}
+.about-copy{font-size:1.02rem;color:var(--muted);line-height:2.1;}
+.about-copy strong{color:var(--white);}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:2.5rem;background:var(--dim);}
+.kpi{background:var(--dark1);padding:1.6rem 1.4rem;}
+.kpi-n{font-family:'Cormorant Garamond',serif;font-size:3.2rem;font-weight:600;color:var(--gold);line-height:1;}
+.kpi-l{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:.3rem;}
+.about-vis{position:relative;}
+.vis-box{aspect-ratio:4/5;background:var(--dark2);border:1px solid rgba(201,168,76,.12);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+#house-canvas{width:100%;height:100%;display:block;}
+.vis-tag{position:absolute;left:-1.8rem;bottom:2rem;background:var(--gold);color:var(--black);padding:1rem 1.5rem;font-size:.78rem;font-weight:700;letter-spacing:1px;line-height:1.4;}
+
+/* HIGHLIGHTS */
+#hl{background:var(--black);}
+.hl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:4rem;background:var(--dim);}
+.hl-card{background:var(--black);padding:2.8rem 2.2rem;transition:background .4s;position:relative;overflow:hidden;}
+.hl-card::after{content:'';position:absolute;left:0;bottom:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.16,1,.3,1);}
+.hl-card:hover{background:var(--dark2);}
+.hl-card:hover::after{transform:scaleX(1);}
+.hl-icon{width:50px;height:50px;border:1px solid rgba(201,168,76,.25);display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.6rem;transition:all .3s;}
+.hl-card:hover .hl-icon{border-color:var(--gold);background:rgba(201,168,76,.08);}
+.hl-t{font-size:.95rem;font-weight:600;margin-bottom:.5rem;color:var(--white);}
+.hl-d{font-size:.82rem;color:var(--muted);line-height:1.8;}
+
+/* AMENITIES */
+#am{background:var(--dark1);}
+.am-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5rem;margin-top:4rem;}
+.am-card{border:1px solid rgba(255,255,255,.05);padding:2.2rem 1rem;text-align:center;transition:all .4s;cursor:default;}
+.am-card:hover{border-color:var(--gold);transform:translateY(-8px);background:var(--dark2);}
+.am-ico{width:64px;height:64px;border-radius:50%;border:1px solid rgba(201,168,76,.25);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1.2rem;transition:all .4s;}
+.am-card:hover .am-ico{border-color:var(--gold);background:rgba(201,168,76,.08);}
+.am-lbl{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);transition:color .3s;}
+.am-card:hover .am-lbl{color:var(--gold);}
+
+/* LOCATION */
+#loc{background:var(--black);}
+.loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;margin-top:4rem;}
+.loc-list{display:flex;flex-direction:column;}
+.loc-row{display:flex;align-items:center;gap:1.2rem;padding:1.1rem 0;border-bottom:1px solid rgba(255,255,255,.04);transition:all .3s;}
+.loc-row:hover{padding-left:.6rem;}
+.loc-dot{width:7px;height:7px;background:var(--gold);border-radius:50%;flex-shrink:0;transition:transform .3s;}
+.loc-row:hover .loc-dot{transform:scale(1.8);}
+.loc-txt{font-size:.88rem;color:var(--muted);transition:color .3s;}
+.loc-row:hover .loc-txt{color:var(--white);}
+.map-box{background:var(--dark2);border:1px solid rgba(201,168,76,.15);position:relative;min-height:380px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;}
+.map-grid{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(201,168,76,.05) 0,rgba(201,168,76,.05) 1px,transparent 1px,transparent 40px),repeating-linear-gradient(90deg,rgba(201,168,76,.05) 0,rgba(201,168,76,.05) 1px,transparent 1px,transparent 40px);}
+.pin-wrap{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);}
+.pin{width:18px;height:18px;background:var(--gold);border-radius:50% 50% 50% 0;transform:rotate(-45deg);animation:pinPulse 2.5s ease-in-out infinite;}
+@keyframes pinPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,.4);}50%{box-shadow:0 0 0 18px rgba(201,168,76,0);}}
+.pin-label{color:var(--gold);font-size:.68rem;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;margin-top:1.2rem;text-align:center;transform:rotate(45deg);}
+.map-footer{position:relative;z-index:1;padding:1.5rem 2rem;background:linear-gradient(transparent,rgba(13,13,18,.95));}
+.map-addr{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--white);}
+.map-sub2{font-size:.78rem;color:var(--muted);margin-top:.3rem;}
+
+/* PLOTS */
+#plots{background:var(--dark1);}
+.plot-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5rem;margin-top:4rem;}
+.plot-c{background:var(--dark2);border:1px solid rgba(201,168,76,.1);padding:2rem 1.5rem;text-align:center;transition:all .4s;position:relative;overflow:hidden;}
+.plot-c::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,.08),transparent);opacity:0;transition:opacity .4s;}
+.plot-c:hover{border-color:var(--gold);transform:translateY(-6px);}
+.plot-c:hover::before{opacity:1;}
+.plot-n{font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:700;color:var(--gold);line-height:1;}
+.plot-u{font-size:.64rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:.3rem;}
+.plot-ty{font-size:.78rem;color:var(--white);margin-top:1.2rem;letter-spacing:.5px;}
+
+/* CONTACT */
+#ct{background:var(--black);position:relative;}
+.ct-glow{position:absolute;left:0;top:50%;transform:translateY(-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.06) 0%,transparent 70%);pointer-events:none;}
+.ct-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:6rem;margin-top:4rem;position:relative;z-index:1;}
+.ct-detail{display:flex;align-items:flex-start;gap:1.1rem;margin-bottom:1.8rem;}
+.ct-icon{width:42px;height:42px;border:1px solid rgba(201,168,76,.25);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;color:var(--gold);}
+.ct-lbl{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.ct-val{font-size:.92rem;color:var(--white);margin-top:.2rem;font-weight:500;line-height:1.7;}
+.ct-hours{margin-top:2.5rem;padding:1.4rem 1.6rem;border:1px solid rgba(201,168,76,.15);background:rgba(201,168,76,.03);}
+.ct-hours p:first-child{font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;}
+.ct-hours p:last-child{font-size:.85rem;color:var(--muted);}
+.form-wrap{display:flex;flex-direction:column;gap:1.4rem;}
+.fi{position:relative;}
+.fi input,.fi select,.fi textarea{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.1);padding:.9rem 0;color:var(--white);font-family:'Outfit',sans-serif;font-size:.88rem;outline:none;transition:border-color .3s;}
+.fi input:focus,.fi select:focus,.fi textarea:focus{border-bottom-color:var(--gold);}
+.fi input::placeholder,.fi textarea::placeholder{color:rgba(138,128,112,.55);}
+.fi select{appearance:none;cursor:pointer;}
+.fi select option{background:var(--dark2);color:var(--white);}
+.fi textarea{resize:none;height:72px;}
+.sub-btn{background:var(--gold);color:var(--black);border:none;padding:.9rem 2.4rem;font-size:.75rem;letter-spacing:3px;text-transform:uppercase;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:700;transition:all .3s;align-self:flex-start;}
+.sub-btn:hover{background:var(--gold2);}
+
+/* FOOTER */
+footer{background:var(--dark1);border-top:1px solid rgba(201,168,76,.1);padding:3rem 4rem;text-align:center;}
+.ft-logo{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold);letter-spacing:4px;margin-bottom:.4rem;}
+.ft-tag{font-size:.65rem;letter-spacing:5px;text-transform:uppercase;color:var(--muted);}
+.ft-copy{margin-top:2rem;font-size:.72rem;color:rgba(138,128,112,.35);letter-spacing:.5px;}
+
+/* 3D CANVAS BG */
+#hero-canvas{position:absolute;inset:0;z-index:0;}
+
+@media(max-width:1024px){
+  .about-grid,.loc-grid,.ct-grid{grid-template-columns:1fr;}
+  .plot-row{grid-template-columns:repeat(3,1fr);}
+  .am-grid{grid-template-columns:repeat(3,1fr);}
+  .hl-grid{grid-template-columns:1fr 1fr;}
+  #nav{padding:1rem 1.5rem;}
+  .nav-ul,.nav-btn{display:none;}
+  .sec{padding:5rem 1.5rem;}
+  .vis-tag{left:0;}
+}
+@media(max-width:640px){
+  .hl-grid{grid-template-columns:1fr;}
+  .plot-row{grid-template-columns:repeat(2,1fr);}
+  .am-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo-wrap">
+    <div class="logo-badge">BP</div>
+    <div class="logo-name">BABA JI <em>PROPERTIES</em></div>
+  </div>
+  <ul class="nav-ul">
+    <li><a href="#about">About</a></li>
+    <li><a href="#hl">Highlights</a></li>
+    <li><a href="#am">Amenities</a></li>
+    <li><a href="#loc">Location</a></li>
+    <li><a href="#plots">Plots</a></li>
+    <li><a href="#ct">Contact</a></li>
+  </ul>
+  <button class="nav-btn" onclick="document.getElementById('ct').scrollIntoView({behavior:'smooth'})">Enquire Now</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-grain"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-body">
+    <div class="hero-chip"><span></span>Transforming Dreams Into Reality<span></span></div>
+    <h1 class="hero-h1">SHREE JI<b>TOWNSHIP</b></h1>
+    <p class="hero-sub">A premium gated community near Pari Chowk, Noida–Greater Noida Expressway.<br>Freehold plots starting from 100 sq. yd.</p>
+    <div class="hero-ctas">
+      <a href="#plots" class="cta-main">Explore Plots →</a>
+      <a href="#ct" class="cta-ghost">Book a Visit</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <p>Scroll</p>
+    <div class="scroll-bar"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="sec">
+  <div class="inner">
+    <div class="about-grid">
+      <div>
+        <p class="sec-eyebrow r">Who We Are</p>
+        <h2 class="sec-h2 r d1">Trusted Real Estate <strong>Partner</strong></h2>
+        <div class="rule r d2"></div>
+        <p class="about-copy r d2">Baba Ji Properties has earned its reputation in <strong>NCR's booming real estate market</strong> by consistently delivering developments that combine transparent processes, high-return potential, and genuine commitment to value.</p>
+        <p class="about-copy r d3" style="margin-top:1rem;">With a sharp eye on emerging regions, we bring you <strong>investment-worthy properties</strong> built on trust, quality, and growth across the NCR corridor.</p>
+        <div class="kpis r d3">
+          <div class="kpi"><div class="kpi-n">100+</div><div class="kpi-l">Plots Available</div></div>
+          <div class="kpi"><div class="kpi-n">20</div><div class="kpi-l">Min from Delhi</div></div>
+          <div class="kpi"><div class="kpi-n">5</div><div class="kpi-l">Plot Sizes</div></div>
+          <div class="kpi"><div class="kpi-n">NCR</div><div class="kpi-l">Prime Location</div></div>
+        </div>
+      </div>
+      <div class="about-vis r d2">
+        <div class="vis-box">
+          <canvas id="house-canvas"></canvas>
+        </div>
+        <div class="vis-tag">FREEHOLD PLOTS<br><span style="font-size:.68rem;opacity:.7;font-weight:400;">Starting 100 sq.yd.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECT HIGHLIGHTS -->
+<section id="hl" class="sec">
+  <div class="inner">
+    <p class="sec-eyebrow r">Project Details</p>
+    <h2 class="sec-h2 r d1">Project <strong>Highlights</strong></h2>
+    <div class="hl-grid">
+      <div class="hl-card r d1"><div class="hl-icon">📍</div><div class="hl-t">Prime Location</div><div class="hl-d">Located near Pari Chowk, Noida on the Greater Noida Expressway — strategic and accessible.</div></div>
+      <div class="hl-card r d2"><div class="hl-icon">🚗</div><div class="hl-t">20 Min from Delhi</div><div class="hl-d">Exceptional road connectivity with fast access to Delhi NCR via expressway network.</div></div>
+      <div class="hl-card r d3"><div class="hl-icon">🚇</div><div class="hl-t">Metro Connected</div><div class="hl-d">Close to Knowledge Park 2 Metro Station — ideal for daily commuters and residents.</div></div>
+      <div class="hl-card r d1"><div class="hl-icon">🎓</div><div class="hl-t">Education Hub</div><div class="hl-d">Opposite to major educational institutions — Sharda University, Galgotias College nearby.</div></div>
+      <div class="hl-card r d2"><div class="hl-icon">📐</div><div class="hl-t">Freehold Plots</div><div class="hl-d">Residential plots in 100 / 150 / 200 / 300 / 500 sq. yd. — full ownership, no lease.</div></div>
+      <div class="hl-card r d3"><div class="hl-icon">🏥</div><div class="hl-t">Healthcare Nearby</div><div class="hl-d">Sharda Hospital, a renowned multi-speciality facility, within a few kilometres.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- AMENITIES -->
+<section id="am" class="sec">
+  <div class="inner">
+    <p class="sec-eyebrow r">What's Included</p>
+    <h2 class="sec-h2 r d1">Township <strong>Amenities</strong></h2>
+    <div class="am-grid">
+      <div class="am-card r d1"><div class="am-ico">⚡</div><div class="am-lbl">Electricity Poles</div></div>
+      <div class="am-card r d2"><div class="am-ico">📷</div><div class="am-lbl">24/7 Security</div></div>
+      <div class="am-card r d3"><div class="am-ico">🚪</div><div class="am-lbl">Gated Community</div></div>
+      <div class="am-card r d1"><div class="am-ico">🛕</div><div class="am-lbl">Temple</div></div>
+      <div class="am-card r d2"><div class="am-ico">🌳</div><div class="am-lbl">Park</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="loc" class="sec">
+  <div class="inner">
+    <p class="sec-eyebrow r">Connectivity</p>
+    <h2 class="sec-h2 r d1">Location <strong>Advantages</strong></h2>
+    <p class="r d2" style="color:var(--muted);font-size:.7rem;letter-spacing:3px;text-transform:uppercase;margin-top:.5rem;">Within 10 km</p>
+    <div class="loc-grid">
+      <div class="loc-list r d1">
+        <div class="loc-row"><div class="loc-dot"></div><div class="loc-txt">Zero Point – Noida–Greater Noida Expressway junction</div></div>
+        <div class="loc-row"><div class="loc-dot"></div><div class="loc-txt">Surrounded by ATS Group's ready residential projects</div></div>
+        <div class="loc-row"><div class="loc-dot"></div><div class="loc-txt">Knowledge Park 2 Metro Station</div></div>
+        <div class="loc-row"><div class="loc-dot"></div><div class="loc-txt">Cricket Stadium – nearby sports infrastructure</div></div>
+        <div class="loc-row"><div class="loc-dot"></div><div class="loc-txt">Veda Adventure Park – recreational destination</div></div>
+        <div class="loc-row"><div class="loc-dot"></div><div class="loc-txt">Close to Sharda University</div></div>
+        <div class="loc-row"><div class="loc-dot"></div><div class="loc-txt">Near Galgotias Engineering College</div></div>
+        <div class="loc-row"><div class="loc-dot"></div><div class="loc-txt">Sharda Hospital – renowned multi-speciality hospital</div></div>
+      </div>
+      <div class="map-box r d2">
+        <div class="map-grid"></div>
+        <div class="pin-wrap"><div class="pin"></div><div class="pin-label">Shree Ji Township</div></div>
+        <div class="map-footer">
+          <div class="map-addr">Pari Chowk, Noida</div>
+          <div class="map-sub2">Greater Noida Expressway, NCR</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLOTS -->
+<section id="plots" class="sec">
+  <div class="inner">
+    <p class="sec-eyebrow r">Available Sizes</p>
+    <h2 class="sec-h2 r d1">Choose Your <strong>Plot</strong></h2>
+    <p class="r d2" style="color:var(--muted);font-size:.9rem;line-height:2;max-width:560px;margin-top:1rem;">Freehold residential plots — build your dream home, invest for future growth, or generate rental income.</p>
+    <div class="plot-row">
+      <div class="plot-c r d1"><div class="plot-n">100</div><div class="plot-u">Sq. Yards</div><div class="plot-ty">Starter Plot</div></div>
+      <div class="plot-c r d2"><div class="plot-n">150</div><div class="plot-u">Sq. Yards</div><div class="plot-ty">Classic Plot</div></div>
+      <div class="plot-c r d3"><div class="plot-n">200</div><div class="plot-u">Sq. Yards</div><div class="plot-ty">Premium Plot</div></div>
+      <div class="plot-c r d1"><div class="plot-n">300</div><div class="plot-u">Sq. Yards</div><div class="plot-ty">Grand Plot</div></div>
+      <div class="plot-c r d2"><div class="plot-n">500</div><div class="plot-u">Sq. Yards</div><div class="plot-ty">Estate Plot</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="ct" class="sec">
+  <div class="ct-glow"></div>
+  <div class="inner">
+    <p class="sec-eyebrow r">Get In Touch</p>
+    <h2 class="sec-h2 r d1">Start Your <strong>Journey</strong></h2>
+    <div class="ct-grid">
+      <div class="r d1">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--white);margin-bottom:2rem;">We'd love to hear from you</h3>
+        <div class="ct-detail"><div class="ct-icon">📞</div><div><div class="ct-lbl">Phone</div><div class="ct-val">8920335564<br>7678343531</div></div></div>
+        <div class="ct-detail"><div class="ct-icon">✉️</div><div><div class="ct-lbl">Email</div><div class="ct-val">babajiproperties7@gmail.com</div></div></div>
+        <div class="ct-detail"><div class="ct-icon">📍</div><div><div class="ct-lbl">Location</div><div class="ct-val">Near Pari Chowk, Noida<br><span style="font-size:.8rem;color:var(--muted);">Greater Noida Expressway, NCR</span></div></div></div>
+        <div class="ct-hours"><p>Office Hours</p><p>Mon – Sun: 9:00 AM – 7:00 PM<br><span style="opacity:.6;">Site visits available on weekends</span></p></div>
+      </div>
+      <div class="form-wrap r d2">
+        <div class="fi"><input type="text" placeholder="Full Name *" required></div>
+        <div class="fi"><input type="tel" placeholder="Phone Number *" required></div>
+        <div class="fi"><input type="email" placeholder="Email Address"></div>
+        <div class="fi">
+          <select>
+            <option value="" disabled selected>Plot Size Interested In</option>
+            <option>100 Sq. Yards – Starter</option>
+            <option>150 Sq. Yards – Classic</option>
+            <option>200 Sq. Yards – Premium</option>
+            <option>300 Sq. Yards – Grand</option>
+            <option>500 Sq. Yards – Estate</option>
+          </select>
+        </div>
+        <div class="fi"><textarea placeholder="Your Message / Query"></textarea></div>
+        <button class="sub-btn" id="sbtn">Send Enquiry →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-logo">BABA JI PROPERTIES</div>
+  <div class="ft-tag">Transforming Dreams Into Reality</div>
+  <p style="color:var(--muted);font-size:.82rem;margin-top:.8rem;">Shree Ji Township · Near Pari Chowk, Noida · Greater Noida Expressway</p>
+  <div class="ft-copy">© 2025 Baba Ji Properties · All Rights Reserved · babajiproperties7@gmail.com</div>
+</footer>
+
+<script>
+/* ── CURSOR ── */
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=window.innerWidth/2,my=window.innerHeight/2,rx=mx,ry=my;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;cur2.style.left=rx+'px';cur2.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button,.hl-card,.am-card,.plot-c,.loc-row').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='18px';cur.style.height='18px';cur2.style.transform='translate(-50%,-50%) scale(1.5)';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';cur2.style.transform='translate(-50%,-50%) scale(1)';});
+});
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('s',scrollY>60));
+
+/* ── THREE.JS HERO SCENE ── */
+(function(){
+  const canvas=document.getElementById('hero-canvas');
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth,window.innerHeight);
+
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,.1,1000);
+  camera.position.set(0,0,30);
+
+  // Gold color
+  const gold=0xC9A84C;
+  const goldDark=0x5A4010;
+
+  // Grid floor
+  const gridHelper=new THREE.GridHelper(100,30,gold,goldDark);
+  gridHelper.position.y=-12;
+  gridHelper.material.transparent=true;
+  gridHelper.material.opacity=.3;
+  scene.add(gridHelper);
+
+  // Floating wireframe boxes (plots)
+  const boxGeo=new THREE.BoxGeometry(1,1,1);
+  const boxes=[];
+  for(let i=0;i<60;i++){
+    const mat=new THREE.MeshBasicMaterial({color:gold,wireframe:true,transparent:true,opacity:.15+Math.random()*.2});
+    const mesh=new THREE.Mesh(boxGeo,mat);
+    const s=.5+Math.random()*2;
+    mesh.scale.set(s,s,s);
+    mesh.position.set((Math.random()-.5)*80,(Math.random()-.5)*40,(Math.random()-.5)*40);
+    mesh.userData={vx:(Math.random()-.5)*.015,vy:(Math.random()-.5)*.008,vz:(Math.random()-.5)*.01,rx:Math.random()*.01,ry:Math.random()*.008};
+    scene.add(mesh);
+    boxes.push(mesh);
+  }
+
+  // Central glowing ring
+  const ringGeo=new THREE.TorusGeometry(8,.04,8,80);
+  const ringMat=new THREE.MeshBasicMaterial({color:gold,transparent:true,opacity:.4});
+  const ring=new THREE.Mesh(ringGeo,ringMat);
+  scene.add(ring);
+
+  const ring2Geo=new THREE.TorusGeometry(12,.03,8,80);
+  const ring2=new THREE.Mesh(ring2Geo,ringMat.clone());
+  ring2.rotation.x=Math.PI/3;
+  scene.add(ring2);
+
+  // Particles
+  const pts=[];
+  for(let i=0;i<400;i++) pts.push((Math.random()-.5)*120,(Math.random()-.5)*60,(Math.random()-.5)*60);
+  const ptGeo=new THREE.BufferGeometry();
+  ptGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  const ptMat=new THREE.PointsMaterial({color:gold,size:.2,transparent:true,opacity:.5});
+  scene.add(new THREE.Points(ptGeo,ptMat));
+
+  // House silhouette (box + pyramid)
+  const houseGroup=new THREE.Group();
+  const bodyGeo=new THREE.BoxGeometry(4,3,3);
+  const bodyMat=new THREE.MeshBasicMaterial({color:gold,wireframe:true,transparent:true,opacity:.5});
+  const body=new THREE.Mesh(bodyGeo,bodyMat);
+  body.position.y=-.5;
+  houseGroup.add(body);
+  const roofGeo=new THREE.ConeGeometry(3.2,2,4);
+  const roofMat=new THREE.MeshBasicMaterial({color:gold,wireframe:true,transparent:true,opacity:.6});
+  const roof=new THREE.Mesh(roofGeo,roofMat);
+  roof.position.y=2;
+  roof.rotation.y=Math.PI/4;
+  houseGroup.add(roof);
+  houseGroup.position.set(0,2,0);
+  scene.add(houseGroup);
+
+  let mx2=0,my2=0;
+  window.addEventListener('mousemove',e=>{mx2=(e.clientX/window.innerWidth-.5)*2;my2=(e.clientY/window.innerHeight-.5)*2;});
+
+  let t=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t+=.005;
+
+    houseGroup.rotation.y=Math.sin(t*.3)*.4+mx2*.2;
+    houseGroup.rotation.x=Math.sin(t*.2)*.15+my2*.1;
+    houseGroup.position.y=2+Math.sin(t*.5)*.3;
+
+    ring.rotation.z=t*.2;
+    ring.rotation.x=t*.1;
+    ring2.rotation.y=t*.15;
+    ring2.rotation.z=t*.08;
+
+    boxes.forEach(b=>{
+      b.position.x+=b.userData.vx;
+      b.position.y+=b.userData.vy;
+      b.position.z+=b.userData.vz;
+      b.rotation.x+=b.userData.rx;
+      b.rotation.y+=b.userData.ry;
+      if(Math.abs(b.position.x)>42) b.userData.vx*=-1;
+      if(Math.abs(b.position.y)>22) b.userData.vy*=-1;
+      if(Math.abs(b.position.z)>22) b.userData.vz*=-1;
+    });
+
+    camera.position.x+=(mx2*2-camera.position.x)*.03;
+    camera.position.y+=(-my2*2-camera.position.y)*.03;
+    camera.lookAt(scene.position);
+
+    renderer.render(scene,camera);
+  }
+  animate();
+
+  window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+})();
+
+/* ── HOUSE CANVAS (about section) ── */
+(function(){
+  const canvas=document.getElementById('house-canvas');
+  const w=canvas.offsetWidth||400,h=canvas.offsetHeight||500;
+  canvas.width=w;canvas.height=h;
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(w,h);
+
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(45,w/h,.1,100);
+  camera.position.set(8,6,12);
+  camera.lookAt(0,2,0);
+
+  // Ambient
+  scene.add(new THREE.AmbientLight(0xffffff,.3));
+  const dirL=new THREE.DirectionalLight(0xC9A84C,1.5);
+  dirL.position.set(5,10,5);
+  scene.add(dirL);
+  const pt=new THREE.PointLight(0xE8C878,.8,20);
+  pt.position.set(-4,4,4);
+  scene.add(pt);
+
+  const gold3=new THREE.MeshStandardMaterial({color:0xC9A84C,metalness:.6,roughness:.4,wireframe:false});
+  const goldW=new THREE.MeshBasicMaterial({color:0xC9A84C,wireframe:true,transparent:true,opacity:.4});
+  const dark=new THREE.MeshStandardMaterial({color:0x0D0D12,metalness:.3,roughness:.7});
+
+  // Base / foundation
+  const base=new THREE.Mesh(new THREE.BoxGeometry(7,.3,5),dark);
+  base.position.y=-.15;
+  scene.add(base);
+
+  // Walls
+  const walls=new THREE.Mesh(new THREE.BoxGeometry(6,4,4),dark);
+  walls.position.y=2;
+  scene.add(walls);
+
+  // Roof
+  const roofGeo=new THREE.ConeGeometry(4.5,2.5,4);
+  const roof=new THREE.Mesh(roofGeo,gold3);
+  roof.position.y=5.2;
+  roof.rotation.y=Math.PI/4;
+  scene.add(roof);
+
+  // Door
+  const door=new THREE.Mesh(new THREE.BoxGeometry(1,.05,1.8),gold3);
+  door.position.set(0,.9,2.02);
+  scene.add(door);
+
+  // Windows
+  [[2,3,2.02],[-2,3,2.02]].forEach(([x,y,z])=>{
+    const w=new THREE.Mesh(new THREE.BoxGeometry(1,.05,1),gold3);
+    w.position.set(x,y,z);
+    scene.add(w);
+  });
+
+  // Wireframe overlay
+  const wfW=new THREE.Mesh(new THREE.BoxGeometry(6,4,4),goldW);
+  wfW.position.y=2;
+  scene.add(wfW);
+
+  // Ground grid
+  const g=new THREE.GridHelper(10,10,0xC9A84C,0x2A2010);
+  g.material.transparent=true;g.material.opacity=.3;
+  scene.add(g);
+
+  let ang=0;
+  const raf=function(){
+    requestAnimationFrame(raf);
+    ang+=.008;
+    camera.position.x=Math.cos(ang)*12;
+    camera.position.z=Math.sin(ang)*12;
+    camera.lookAt(0,2,0);
+    renderer.render(scene,camera);
+  };
+  raf();
+})();
+
+/* ── REVEAL ON SCROLL ── */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on');});
+},{threshold:.1});
+document.querySelectorAll('.r').forEach(el=>io.observe(el));
+
+/* ── FORM ── */
+document.getElementById('sbtn').addEventListener('click',function(e){
+  e.preventDefault();
+  this.textContent='Submitted ✓';
+  this.style.background='#2a6e3a';
+  this.style.color='#fff';
+  setTimeout(()=>{this.textContent='Send Enquiry →';this.style.background='';this.style.color='';},3000);
+});
+</script>
+</body>
+</html>
